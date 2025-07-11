@@ -522,12 +522,12 @@ const SparkTapper3D = () => {
             </div>
 
             {/* Auto Mining */}
-            {gameState.autoMineRate > 0 && (
+            {gameState.auto_mine_rate > 0 && (
               <div className="bg-black/40 backdrop-blur-xl rounded-3xl p-4 border border-purple-500/30 shadow-lg shadow-purple-500/20">
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-sm font-medium text-white">Автоматичний майнинг</h3>
-                    <p className="text-xs text-purple-400">+{gameState.autoMineRate} монет/сек</p>
+                    <p className="text-xs text-purple-400">+{gameState.auto_mine_rate} монет/сек</p>
                   </div>
                   <Button
                     className={`rounded-2xl px-4 py-2 font-medium transition-all duration-300 ${
