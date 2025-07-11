@@ -506,10 +506,10 @@ const SparkTapper3D = () => {
                 <div className="h-2 bg-purple-900/50 rounded-full overflow-hidden mb-2">
                   <div 
                     className="h-full bg-gradient-to-r from-purple-400 to-pink-400 rounded-full transition-all duration-500"
-                    style={{ width: `${(gameState.experience / gameState.experienceToNextLevel) * 100}%` }}
+                    style={{ width: `${(gameState.experience / gameState.experience_to_next_level) * 100}%` }}
                   />
                 </div>
-                <p className="text-xs text-purple-400">{gameState.experience}/{gameState.experienceToNextLevel}</p>
+                <p className="text-xs text-purple-400">{gameState.experience}/{gameState.experience_to_next_level}</p>
               </div>
               
               <div className="bg-black/40 backdrop-blur-xl rounded-3xl p-4 border border-purple-500/30 shadow-lg shadow-purple-500/20">
