@@ -727,12 +727,12 @@ const SparkTapper3D = () => {
         <div className="bg-black/40 backdrop-blur-xl rounded-3xl p-4 mb-6 border border-purple-500/30 shadow-lg shadow-purple-500/20">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-purple-300 font-medium">Енергія</span>
-            <span className="text-sm text-white font-bold">{gameState.energy}/{gameState.maxEnergy}</span>
+            <span className="text-sm text-white font-bold">{gameState.energy}/{gameState.max_energy}</span>
           </div>
           <div className="h-3 bg-purple-900/50 rounded-full overflow-hidden">
             <div 
               className="h-full bg-gradient-to-r from-purple-400 to-pink-400 rounded-full transition-all duration-500 shadow-lg shadow-purple-400/30"
-              style={{ width: `${(gameState.energy / gameState.maxEnergy) * 100}%` }}
+              style={{ width: `${(gameState.energy / gameState.max_energy) * 100}%` }}
             />
           </div>
         </div>
