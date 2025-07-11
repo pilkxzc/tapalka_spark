@@ -161,42 +161,122 @@ const Loader = () => (
 );
 
 const SparkTapper3D = () => {
-  const [gameState, setGameState] = useState(mockGameData.gameState);
-  const [achievements, setAchievements] = useState(mockGameData.achievements);
-  const [leaderboard, setLeaderboard] = useState(mockGameData.leaderboard);
-  const [shop, setShop] = useState(mockGameData.shop);
+  const [user, setUser] = useState(null);
+  const [gameState, setGameState] = useState(null);
+  const [achievements, setAchievements] = useState([]);
+  const [leaderboard, setLeaderboard] = useState([]);
+  const [shop, setShop] = useState([]);
   const [clickEffects, setClickEffects] = useState([]);
   const [floatingCoins, setFloatingCoins] = useState([]);
   const [autoMining, setAutoMining] = useState(false);
   const [activeTab, setActiveTab] = useState('tap');
   const [orbGlowing, setOrbGlowing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [userId, setUserId] = useState(null);
   const { toast } = useToast();
 
-  // Energy regeneration
+  // Initialize user and game data
   useEffect(() => {
-    const energyInterval = setInterval(() => {
+    const initializeUser = async () => {
+      try {
+        setLoading(true);
+        
+        // Check if we have a stored user ID
+        let currentUserId = storage.getUserId();
+        
+        // If no stored user, try to get from Telegram
+        if (!currentUserId) {
+          const telegramId = telegram.getUserId();
+          const username = telegram.getUsername();
+          
+          if (telegramId) {
+            // Try to get existing user by Telegram ID
+            try {
+              const existingUser = await gameAPI.getUserByTelegram(telegramId);
+              currentUserId = existingUser.id;
+              storage.setUserId(currentUserId);
+            } catch (error) {
+              // User doesn't exist, create new one
+              const newUser = await gameAPI.createUser({
+                telegram_id: telegramId,
+                username: username
+              });
+              currentUserId = newUser.id;
+              storage.setUserId(currentUserId);
+              storage.setUsername(username);
+            }
+          } else {
+            // No Telegram, create anonymous user
+            const username = storage.getUsername();
+            const newUser = await gameAPI.createUser({
+              username: username
+            });
+            currentUserId = newUser.id;
+            storage.setUserId(currentUserId);
+          }
+        }
+        
+        // Load user data
+        const userData = await gameAPI.getUser(currentUserId);
+        setUser(userData);
+        setGameState(userData.game_state);
+        setAchievements(userData.achievements);
+        setShop(userData.shop_items);
+        setUserId(currentUserId);
+        
+        // Load leaderboard
+        const leaderboardData = await gameAPI.getLeaderboard();
+        setLeaderboard(leaderboardData);
+        
+        // Initialize Telegram WebApp
+        telegram.ready();
+        telegram.expand();
+        
+      } catch (error) {
+        console.error('Error initializing user:', error);
+        toast({
+          title: "Помилка",
+          description: "Не вдалося завантажити дані гри",
+          variant: "destructive"
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    initializeUser();
+  }, [toast]);
+
+  // Auto-refresh user data every 30 seconds
+  useEffect(() => {
+    if (!userId) return;
+    
+    const interval = setInterval(async () => {
+      try {
+        const userData = await gameAPI.getUser(userId);
+        setUser(userData);
+        setGameState(userData.game_state);
+      } catch (error) {
+        console.error('Error refreshing user data:', error);
+      }
+    }, 30000);
+    
+    return () => clearInterval(interval);
+  }, [userId]);
+
+  // Auto mining effect
+  useEffect(() => {
+    if (!autoMining || !gameState?.auto_mine_rate) return;
+    
+    const interval = setInterval(() => {
       setGameState(prev => ({
         ...prev,
-        energy: Math.min(prev.maxEnergy, prev.energy + 1)
+        balance: prev.balance + prev.auto_mine_rate
       }));
-    }, 2000);
-
-    return () => clearInterval(energyInterval);
-  }, []);
-
-  // Auto mining
-  useEffect(() => {
-    if (autoMining && gameState.autoMineRate > 0) {
-      const autoMineInterval = setInterval(() => {
-        setGameState(prev => ({
-          ...prev,
-          balance: prev.balance + prev.autoMineRate
-        }));
-      }, 1000);
-
-      return () => clearInterval(autoMineInterval);
-    }
-  }, [autoMining, gameState.autoMineRate]);
+    }, 1000);
+    
+    return () => clearInterval(interval);
+  }, [autoMining, gameState?.auto_mine_rate]);
 
   // Tap handler
   const handleTap = useCallback(() => {
