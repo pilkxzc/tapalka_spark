@@ -279,8 +279,10 @@ const SparkTapper3D = () => {
   }, [autoMining, gameState?.auto_mine_rate]);
 
   // Tap handler
-  const handleTap = useCallback(() => {
-    if (gameState.energy < gameState.tapCost) {
+  const handleTap = useCallback(async () => {
+    if (!userId || !gameState) return;
+    
+    if (gameState.energy < gameState.tap_cost) {
       toast({
         title: "Недостатньо енергії!",
         description: "Зачекайте, поки енергія відновиться",
@@ -289,63 +291,93 @@ const SparkTapper3D = () => {
       return;
     }
 
-    const coinsEarned = gameState.coinsPerTap;
-    
-    // Create click effect
-    const effect = {
-      id: Date.now(),
-      coins: coinsEarned
-    };
+    try {
+      // Haptic feedback for Telegram
+      telegram.hapticFeedback('light');
+      
+      const coinsEarned = gameState.coins_per_tap;
+      
+      // Create visual effects immediately
+      const effect = {
+        id: Date.now(),
+        coins: coinsEarned
+      };
 
-    setClickEffects(prev => [...prev, effect]);
-    
-    // Create floating coins
-    const coin = {
-      id: Date.now(),
-      position: [
-        (Math.random() - 0.5) * 2,
-        -1,
-        (Math.random() - 0.5) * 2
-      ]
-    };
-    
-    setFloatingCoins(prev => [...prev, coin]);
-    
-    // Remove effect after animation
-    setTimeout(() => {
-      setClickEffects(prev => prev.filter(e => e.id !== effect.id));
-    }, 1000);
+      setClickEffects(prev => [...prev, effect]);
+      
+      // Create floating coins
+      const coin = {
+        id: Date.now(),
+        position: [
+          (Math.random() - 0.5) * 2,
+          -1,
+          (Math.random() - 0.5) * 2
+        ]
+      };
+      
+      setFloatingCoins(prev => [...prev, coin]);
+      
+      // Remove effect after animation
+      setTimeout(() => {
+        setClickEffects(prev => prev.filter(e => e.id !== effect.id));
+      }, 1000);
 
-    // Glow effect
-    setOrbGlowing(true);
-    setTimeout(() => setOrbGlowing(false), 300);
+      // Glow effect
+      setOrbGlowing(true);
+      setTimeout(() => setOrbGlowing(false), 300);
 
-    // Update game state
-    setGameState(prev => ({
-      ...prev,
-      balance: prev.balance + coinsEarned,
-      energy: prev.energy - prev.tapCost,
-      totalTaps: prev.totalTaps + 1,
-      experience: prev.experience + 1
-    }));
-
-    // Check for level up
-    if (gameState.experience + 1 >= gameState.experienceToNextLevel) {
+      // Optimistic update
       setGameState(prev => ({
         ...prev,
-        level: prev.level + 1,
-        experience: 0,
-        experienceToNextLevel: prev.experienceToNextLevel + 100,
-        coinsPerTap: prev.coinsPerTap + 1
+        balance: prev.balance + coinsEarned,
+        energy: prev.energy - prev.tap_cost,
+        total_taps: prev.total_taps + 1,
+        experience: prev.experience + 1
       }));
+
+      // Call API
+      const result = await gameAPI.tap(userId, 1);
       
+      if (result.success) {
+        setUser(result.user);
+        setGameState(result.user.game_state);
+        setAchievements(result.user.achievements);
+        
+        // Show level up notification
+        if (result.level_ups > 0) {
+          toast({
+            title: "Вітаємо! Новий рівень!",
+            description: `Ви досягли рівня ${result.user.game_state.level}!`,
+            variant: "default"
+          });
+        }
+        
+        // Show achievement notifications
+        if (result.unlocked_achievements.length > 0) {
+          result.unlocked_achievements.forEach(achievement => {
+            toast({
+              title: "Досягнення розблоковано!",
+              description: achievement.name,
+              variant: "default"
+            });
+          });
+        }
+      }
+      
+    } catch (error) {
+      console.error('Error processing tap:', error);
       toast({
-        title: "Вітаємо! Новий рівень!",
-        description: `Ви досягли рівня ${gameState.level + 1}! Тепер +${gameState.coinsPerTap + 1} монет за тап!`,
-        variant: "default"
+        title: "Помилка",
+        description: "Не вдалося обробити тап",
+        variant: "destructive"
       });
+      
+      // Revert optimistic update
+      if (user) {
+        setGameState(user.game_state);
+      }
     }
-  }, [gameState, toast]);
+  }, [userId, gameState, toast, user]);
 
   // Remove floating coin
   const removeCoin = useCallback((id) => {
@@ -353,38 +385,54 @@ const SparkTapper3D = () => {
   }, []);
 
   // Purchase upgrade
-  const purchaseUpgrade = (upgrade) => {
-    if (gameState.balance < upgrade.price) {
+  const purchaseUpgrade = async (item) => {
+    if (!userId || !gameState) return;
+    
+    if (gameState.balance < item.current_price) {
       toast({
         title: "Недостатньо коштів!",
-        description: `Потрібно ${upgrade.price} Spark монет`,
+        description: `Потрібно ${item.current_price} Spark монет`,
         variant: "destructive"
       });
       return;
     }
 
-    setGameState(prev => ({
-      ...prev,
-      balance: prev.balance - upgrade.price,
-      coinsPerTap: prev.coinsPerTap + upgrade.coinsPerTapBonus,
-      maxEnergy: prev.maxEnergy + upgrade.energyBonus,
-      autoMineRate: prev.autoMineRate + upgrade.autoMineBonus
-    }));
-
-    setShop(prev => 
-      prev.map(item => 
-        item.id === upgrade.id 
-          ? { ...item, price: Math.floor(item.price * 1.5), level: item.level + 1 }
-          : item
-      )
-    );
-
-    toast({
-      title: "Покращення куплено!",
-      description: upgrade.name,
-      variant: "default"
-    });
+    try {
+      const result = await gameAPI.purchaseItem(userId, item.id);
+      
+      if (result.success) {
+        setUser(result.user);
+        setGameState(result.user.game_state);
+        setShop(result.user.shop_items);
+        
+        toast({
+          title: "Покращення куплено!",
+          description: item.name,
+          variant: "default"
+        });
+      }
+      
+    } catch (error) {
+      console.error('Error purchasing item:', error);
+      toast({
+        title: "Помилка",
+        description: "Не вдалося купити покращення",
+        variant: "destructive"
+      });
+    }
   };
+
+  // Loading state
+  if (loading || !gameState) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="w-16 h-16 animate-spin text-purple-500 mx-auto mb-4" />
+          <p className="text-white text-xl">Завантаження...</p>
+        </div>
+      </div>
+    );
+  }
 
   const renderTabContent = () => {
     switch (activeTab) {
