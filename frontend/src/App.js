@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import axios from "axios";
-import SparkTapper from "./components/SparkTapper";
+import SparkTapper3D from "./components/SparkTapper3D";
 import { Toaster } from "./components/ui/toaster";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -22,7 +22,7 @@ const Home = () => {
     helloWorldApi();
   }, []);
 
-  return <SparkTapper />;
+  return <SparkTapper3D />;
 };
 
 function App() {
