@@ -492,7 +492,7 @@ const SparkTapper3D = () => {
             {/* Tap indicator */}
             <div className="text-center">
               <div className="bg-black/40 backdrop-blur-xl rounded-3xl px-6 py-3 border border-purple-500/30 shadow-lg shadow-purple-500/20 inline-block">
-                <span className="text-lg font-bold text-purple-300">+{gameState.coinsPerTap} за тап</span>
+                <span className="text-lg font-bold text-purple-300">+{gameState.coins_per_tap} за тап</span>
               </div>
             </div>
 
