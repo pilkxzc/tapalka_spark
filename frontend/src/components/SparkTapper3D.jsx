@@ -3,9 +3,9 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Text, Sphere, Box, Environment, Float, Sparkles, OrbitControls } from '@react-three/drei';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from './ui/button';
-import { mockGameData } from '../data/mockGameData';
+import { gameAPI, storage, telegram } from '../services/gameService';
 import { useToast } from '../hooks/use-toast';
-import { Zap, Coins, Users, Trophy, ShoppingCart, Settings, Star, Battery, Flame } from 'lucide-react';
+import { Zap, Coins, Users, Trophy, ShoppingCart, Settings, Star, Battery, Flame, Loader2 } from 'lucide-react';
 import * as THREE from 'three';
 
 // 3D Lightning Component
