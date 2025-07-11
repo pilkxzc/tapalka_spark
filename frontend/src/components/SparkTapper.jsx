@@ -1,8 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Card } from './ui/card';
 import { Button } from './ui/button';
-import { Badge } from './ui/badge';
-import { Progress } from './ui/progress';
 import { mockGameData } from '../data/mockGameData';
 import { useToast } from '../hooks/use-toast';
 import { Zap, Coins, Users, Trophy, ShoppingCart, Settings, Star } from 'lucide-react';
