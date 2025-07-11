@@ -566,15 +566,15 @@ const SparkTapper3D = () => {
                   <div className="text-right ml-4">
                     <div className="flex items-center gap-2 text-yellow-400 mb-3">
                       <Coins className="w-4 h-4" />
-                      <span className="font-bold">{item.price.toLocaleString()}</span>
+                      <span className="font-bold">{item.current_price.toLocaleString()}</span>
                     </div>
                     <Button
                       className={`rounded-2xl px-4 py-2 font-medium transition-all duration-300 ${
-                        gameState.balance >= item.price
+                        gameState.balance >= item.current_price
                           ? 'bg-purple-600 hover:bg-purple-700 text-white shadow-lg shadow-purple-500/30'
                           : 'bg-gray-600/30 text-gray-500 cursor-not-allowed'
                       }`}
-                      disabled={gameState.balance < item.price}
+                      disabled={gameState.balance < item.current_price}
                       onClick={() => purchaseUpgrade(item)}
                     >
                       Купити
