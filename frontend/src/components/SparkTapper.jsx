@@ -181,29 +181,64 @@ const SparkTapper = () => {
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="tap" className="w-full">
-          <TabsList className="grid w-full grid-cols-5 bg-black/20 backdrop-blur-sm">
-            <TabsTrigger value="tap" className="flex items-center gap-2">
+        <div className="w-full">
+          <div className="grid w-full grid-cols-5 bg-white/10 backdrop-blur-xl rounded-3xl p-2 border border-white/20 shadow-2xl shadow-purple-500/10 mb-8">
+            <button 
+              onClick={() => setActiveTab('tap')}
+              className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl transition-all duration-300 ${
+                activeTab === 'tap' 
+                  ? 'bg-purple-500/80 text-white shadow-lg shadow-purple-500/30' 
+                  : 'text-purple-200 hover:bg-white/10'
+              }`}
+            >
               <Zap className="w-4 h-4" />
-              Тап
-            </TabsTrigger>
-            <TabsTrigger value="shop" className="flex items-center gap-2">
+              <span className="text-sm font-medium">Тап</span>
+            </button>
+            <button 
+              onClick={() => setActiveTab('shop')}
+              className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl transition-all duration-300 ${
+                activeTab === 'shop' 
+                  ? 'bg-purple-500/80 text-white shadow-lg shadow-purple-500/30' 
+                  : 'text-purple-200 hover:bg-white/10'
+              }`}
+            >
               <ShoppingCart className="w-4 h-4" />
-              Магазин
-            </TabsTrigger>
-            <TabsTrigger value="achievements" className="flex items-center gap-2">
+              <span className="text-sm font-medium">Магазин</span>
+            </button>
+            <button 
+              onClick={() => setActiveTab('achievements')}
+              className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl transition-all duration-300 ${
+                activeTab === 'achievements' 
+                  ? 'bg-purple-500/80 text-white shadow-lg shadow-purple-500/30' 
+                  : 'text-purple-200 hover:bg-white/10'
+              }`}
+            >
               <Trophy className="w-4 h-4" />
-              Досягнення
-            </TabsTrigger>
-            <TabsTrigger value="leaderboard" className="flex items-center gap-2">
+              <span className="text-sm font-medium">Досягнення</span>
+            </button>
+            <button 
+              onClick={() => setActiveTab('leaderboard')}
+              className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl transition-all duration-300 ${
+                activeTab === 'leaderboard' 
+                  ? 'bg-purple-500/80 text-white shadow-lg shadow-purple-500/30' 
+                  : 'text-purple-200 hover:bg-white/10'
+              }`}
+            >
               <Users className="w-4 h-4" />
-              Рейтинг
-            </TabsTrigger>
-            <TabsTrigger value="settings" className="flex items-center gap-2">
+              <span className="text-sm font-medium">Рейтинг</span>
+            </button>
+            <button 
+              onClick={() => setActiveTab('settings')}
+              className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl transition-all duration-300 ${
+                activeTab === 'settings' 
+                  ? 'bg-purple-500/80 text-white shadow-lg shadow-purple-500/30' 
+                  : 'text-purple-200 hover:bg-white/10'
+              }`}
+            >
               <Settings className="w-4 h-4" />
-              Налаштування
-            </TabsTrigger>
-          </TabsList>
+              <span className="text-sm font-medium">Налаштування</span>
+            </button>
+          </div>
 
           {/* Tap Tab */}
           <TabsContent value="tap" className="mt-6">
