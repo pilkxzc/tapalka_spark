@@ -138,38 +138,47 @@ const SparkTapper = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-pink-900 text-white">
-      <div className="container mx-auto px-4 py-6">
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-violet-900 text-white overflow-hidden">
+      {/* Glassmorphism background effects */}
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 via-transparent to-indigo-500/20" />
+      <div className="absolute top-0 left-0 w-96 h-96 bg-purple-500/30 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500/30 rounded-full blur-3xl translate-x-1/2 translate-y-1/2" />
+      
+      <div className="relative container mx-auto px-6 py-8">
         {/* Header */}
-        <div className="flex justify-between items-center mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
-              <Zap className="w-6 h-6 text-white" />
+        <div className="flex justify-between items-center mb-8">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 bg-gradient-to-r from-purple-400 to-indigo-400 rounded-3xl flex items-center justify-center shadow-2xl shadow-purple-500/25">
+              <Zap className="w-8 h-8 text-white drop-shadow-lg" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold">Spark Tapper</h1>
-              <p className="text-sm text-gray-300">Рівень {gameState.level}</p>
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-200 to-indigo-200 bg-clip-text text-transparent">
+                Spark Tapper
+              </h1>
+              <p className="text-sm text-purple-200/80">Рівень {gameState.level}</p>
             </div>
           </div>
           <div className="text-right">
-            <div className="flex items-center gap-2 text-yellow-400">
-              <Coins className="w-5 h-5" />
-              <span className="text-xl font-bold">{gameState.balance.toLocaleString()}</span>
+            <div className="flex items-center gap-3 bg-white/10 backdrop-blur-xl rounded-2xl px-4 py-2 border border-white/20">
+              <Coins className="w-6 h-6 text-yellow-300" />
+              <span className="text-2xl font-bold text-yellow-300">{gameState.balance.toLocaleString()}</span>
             </div>
           </div>
         </div>
 
         {/* Energy Bar */}
-        <Card className="bg-black/20 backdrop-blur-sm border-white/10 p-4 mb-6">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-300">Енергія</span>
-            <span className="text-sm">{gameState.energy}/{gameState.maxEnergy}</span>
+        <div className="bg-white/10 backdrop-blur-xl rounded-3xl p-6 mb-8 border border-white/20 shadow-2xl shadow-purple-500/10">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-sm text-purple-200/80 font-medium">Енергія</span>
+            <span className="text-sm text-white font-bold">{gameState.energy}/{gameState.maxEnergy}</span>
           </div>
-          <Progress 
-            value={(gameState.energy / gameState.maxEnergy) * 100} 
-            className="h-3 bg-gray-700"
-          />
-        </Card>
+          <div className="h-4 bg-purple-900/50 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-gradient-to-r from-purple-400 to-indigo-400 rounded-full transition-all duration-300 shadow-lg shadow-purple-400/30"
+              style={{ width: `${(gameState.energy / gameState.maxEnergy) * 100}%` }}
+            />
+          </div>
+        </div>
 
         {/* Tabs */}
         <Tabs defaultValue="tap" className="w-full">
