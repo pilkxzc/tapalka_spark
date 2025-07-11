@@ -8,24 +8,37 @@ import { useToast } from '../hooks/use-toast';
 import { Zap, Coins, Users, Trophy, ShoppingCart, Settings, Star, Battery, Flame } from 'lucide-react';
 import * as THREE from 'three';
 
-// 3D Spark Orb Component
-const SparkOrb = ({ onClick, scale = 1, glowing = false }) => {
+// 3D Lightning Component
+const SparkLightning = ({ onClick, scale = 1, glowing = false }) => {
   const meshRef = useRef();
   const sparksRef = useRef();
   
   useFrame((state, delta) => {
     if (meshRef.current) {
-      meshRef.current.rotation.x += delta * 0.5;
-      meshRef.current.rotation.y += delta * 0.3;
+      meshRef.current.rotation.z += delta * 0.3;
     }
     if (sparksRef.current) {
       sparksRef.current.rotation.y += delta * 0.1;
     }
   });
 
+  // Create lightning bolt shape
+  const lightningShape = new THREE.Shape();
+  lightningShape.moveTo(0, 1.5);
+  lightningShape.lineTo(-0.3, 0.5);
+  lightningShape.lineTo(0.1, 0.5);
+  lightningShape.lineTo(-0.2, -0.5);
+  lightningShape.lineTo(0.3, -0.5);
+  lightningShape.lineTo(-0.1, -1.5);
+  lightningShape.lineTo(0.2, -1.5);
+  lightningShape.lineTo(0.4, 0);
+  lightningShape.lineTo(0.1, 0);
+  lightningShape.lineTo(0.2, 1.5);
+  lightningShape.lineTo(0, 1.5);
+
   return (
     <group>
-      <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
+      <Float speed={2} rotationIntensity={0.3} floatIntensity={0.5}>
         <mesh
           ref={meshRef}
           scale={scale}
@@ -33,35 +46,39 @@ const SparkOrb = ({ onClick, scale = 1, glowing = false }) => {
           onPointerOver={() => document.body.style.cursor = 'pointer'}
           onPointerOut={() => document.body.style.cursor = 'default'}
         >
-          <icosahedronGeometry args={[1, 2]} />
+          <extrudeGeometry
+            args={[lightningShape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02 }]}
+          />
           <meshStandardMaterial
             color="#8B5CF6"
             emissive="#4C1D95"
-            emissiveIntensity={glowing ? 0.5 : 0.2}
+            emissiveIntensity={glowing ? 0.8 : 0.3}
             roughness={0.1}
-            metalness={0.8}
+            metalness={0.9}
           />
         </mesh>
         
-        {/* Inner glow */}
-        <mesh scale={scale * 0.8}>
-          <icosahedronGeometry args={[1, 1]} />
+        {/* Glow effect */}
+        <mesh scale={scale * 1.2}>
+          <extrudeGeometry
+            args={[lightningShape, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01 }]}
+          />
           <meshStandardMaterial
             color="#A855F7"
             emissive="#7C3AED"
-            emissiveIntensity={0.8}
+            emissiveIntensity={glowing ? 1.2 : 0.6}
             transparent
-            opacity={0.6}
+            opacity={0.4}
           />
         </mesh>
         
-        {/* Sparkles around the orb */}
+        {/* Sparkles around the lightning */}
         <Sparkles
           ref={sparksRef}
-          count={50}
-          scale={scale * 2}
-          size={2}
-          speed={0.5}
+          count={60}
+          scale={scale * 2.5}
+          size={3}
+          speed={0.8}
           color="#F59E0B"
         />
       </Float>
