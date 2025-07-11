@@ -322,7 +322,7 @@ const SparkTapper3D = () => {
                   <directionalLight position={[10, 10, 5]} intensity={1} />
                   <pointLight position={[0, 0, 0]} intensity={1} color="#8B5CF6" />
                   
-                  <SparkOrb 
+                  <SparkLightning 
                     onClick={handleTap}
                     scale={orbGlowing ? 1.2 : 1}
                     glowing={orbGlowing}
