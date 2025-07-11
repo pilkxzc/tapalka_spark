@@ -517,7 +517,7 @@ const SparkTapper3D = () => {
                   <Flame className="w-4 h-4 text-orange-400" />
                   <span className="text-sm text-purple-300 font-medium">Всього тапів</span>
                 </div>
-                <p className="text-xl font-bold text-white">{gameState.totalTaps.toLocaleString()}</p>
+                <p className="text-xl font-bold text-white">{gameState.total_taps.toLocaleString()}</p>
               </div>
             </div>
 
