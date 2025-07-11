@@ -8,79 +8,177 @@ import { useToast } from '../hooks/use-toast';
 import { Zap, Coins, Users, Trophy, ShoppingCart, Settings, Star, Battery, Flame, Loader2 } from 'lucide-react';
 import * as THREE from 'three';
 
-// 3D Lightning Component
+// 3D Lightning Bolt Component (Emoji Style)
 const SparkLightning = ({ onClick, scale = 1, glowing = false }) => {
   const meshRef = useRef();
   const sparksRef = useRef();
+  const glowRef = useRef();
   
   useFrame((state, delta) => {
     if (meshRef.current) {
-      meshRef.current.rotation.z += delta * 0.3;
+      meshRef.current.rotation.z += delta * 0.2;
     }
     if (sparksRef.current) {
-      sparksRef.current.rotation.y += delta * 0.1;
+      sparksRef.current.rotation.y += delta * 0.15;
+    }
+    if (glowRef.current) {
+      glowRef.current.rotation.z -= delta * 0.1;
     }
   });
 
-  // Create lightning bolt shape
-  const lightningShape = new THREE.Shape();
-  lightningShape.moveTo(0, 1.5);
-  lightningShape.lineTo(-0.3, 0.5);
-  lightningShape.lineTo(0.1, 0.5);
-  lightningShape.lineTo(-0.2, -0.5);
-  lightningShape.lineTo(0.3, -0.5);
-  lightningShape.lineTo(-0.1, -1.5);
-  lightningShape.lineTo(0.2, -1.5);
-  lightningShape.lineTo(0.4, 0);
-  lightningShape.lineTo(0.1, 0);
-  lightningShape.lineTo(0.2, 1.5);
-  lightningShape.lineTo(0, 1.5);
+  // Create lightning bolt shape (emoji style)
+  const createLightningShape = () => {
+    const shape = new THREE.Shape();
+    
+    // Start from top-left
+    shape.moveTo(-0.4, 1.2);
+    shape.lineTo(0.2, 1.2);   // Top right
+    shape.lineTo(0.1, 0.6);   // Upper bend
+    shape.lineTo(0.3, 0.6);   // Right spike
+    shape.lineTo(-0.1, 0.2);  // Middle left
+    shape.lineTo(0.1, 0.2);   // Middle right
+    shape.lineTo(-0.2, -0.4); // Lower left
+    shape.lineTo(0.0, -0.4);  // Lower middle
+    shape.lineTo(-0.3, -1.2); // Bottom point
+    shape.lineTo(-0.1, -0.8); // Bottom left
+    shape.lineTo(-0.2, -0.8); // Bottom left edge
+    shape.lineTo(0.0, -0.2);  // Back to middle
+    shape.lineTo(-0.2, -0.2); // Middle left
+    shape.lineTo(0.1, 0.2);   // Back up
+    shape.lineTo(-0.1, 0.2);  // Left side
+    shape.lineTo(-0.3, 0.8);  // Upper left
+    shape.lineTo(-0.4, 1.2);  // Close shape
+    
+    return shape;
+  };
+
+  const lightningShape = createLightningShape();
 
   return (
     <group>
-      <Float speed={2} rotationIntensity={0.3} floatIntensity={0.5}>
+      <Float speed={1.5} rotationIntensity={0.2} floatIntensity={0.8}>
+        {/* Outer glow */}
         <mesh
-          ref={meshRef}
-          scale={scale}
+          ref={glowRef}
+          scale={[scale * 1.6, scale * 1.6, scale * 0.3]}
           onClick={onClick}
           onPointerOver={() => document.body.style.cursor = 'pointer'}
           onPointerOut={() => document.body.style.cursor = 'default'}
         >
           <extrudeGeometry
-            args={[lightningShape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02 }]}
+            args={[lightningShape, { 
+              depth: 0.1, 
+              bevelEnabled: true, 
+              bevelThickness: 0.03, 
+              bevelSize: 0.03,
+              bevelSegments: 8
+            }]}
           />
           <meshStandardMaterial
-            color="#8B5CF6"
-            emissive="#4C1D95"
-            emissiveIntensity={glowing ? 0.8 : 0.3}
-            roughness={0.1}
-            metalness={0.9}
-          />
-        </mesh>
-        
-        {/* Glow effect */}
-        <mesh scale={scale * 1.2}>
-          <extrudeGeometry
-            args={[lightningShape, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01 }]}
-          />
-          <meshStandardMaterial
-            color="#A855F7"
-            emissive="#7C3AED"
-            emissiveIntensity={glowing ? 1.2 : 0.6}
+            color="#FFD700"
+            emissive="#FF8C00"
+            emissiveIntensity={glowing ? 1.5 : 0.8}
             transparent
-            opacity={0.4}
+            opacity={0.3}
+            roughness={0.1}
           />
         </mesh>
         
-        {/* Sparkles around the lightning */}
+        {/* Main lightning bolt */}
+        <mesh
+          ref={meshRef}
+          scale={[scale * 1.3, scale * 1.3, scale * 0.8]}
+          onClick={onClick}
+          onPointerOver={() => document.body.style.cursor = 'pointer'}
+          onPointerOut={() => document.body.style.cursor = 'default'}
+        >
+          <extrudeGeometry
+            args={[lightningShape, { 
+              depth: 0.2, 
+              bevelEnabled: true, 
+              bevelThickness: 0.05, 
+              bevelSize: 0.05,
+              bevelSegments: 12
+            }]}
+          />
+          <meshStandardMaterial
+            color="#FFFF00"
+            emissive="#FFD700"
+            emissiveIntensity={glowing ? 1.2 : 0.6}
+            roughness={0.1}
+            metalness={0.2}
+          />
+        </mesh>
+        
+        {/* Inner bright core */}
+        <mesh
+          scale={[scale * 1.1, scale * 1.1, scale * 0.6]}
+          onClick={onClick}
+        >
+          <extrudeGeometry
+            args={[lightningShape, { 
+              depth: 0.15, 
+              bevelEnabled: true, 
+              bevelThickness: 0.02, 
+              bevelSize: 0.02,
+              bevelSegments: 6
+            }]}
+          />
+          <meshStandardMaterial
+            color="#FFFFFF"
+            emissive="#FFFF88"
+            emissiveIntensity={glowing ? 2.0 : 1.0}
+            roughness={0.0}
+            metalness={0.1}
+          />
+        </mesh>
+        
+        {/* Electric sparkles */}
         <Sparkles
           ref={sparksRef}
-          count={60}
-          scale={scale * 2.5}
-          size={3}
-          speed={0.8}
-          color="#F59E0B"
+          count={glowing ? 100 : 80}
+          scale={scale * 3}
+          size={glowing ? 4 : 2}
+          speed={glowing ? 1.2 : 0.8}
+          color="#FFD700"
+          opacity={glowing ? 1.0 : 0.8}
         />
+        
+        {/* Additional electric effects */}
+        <Sparkles
+          count={40}
+          scale={scale * 2}
+          size={1}
+          speed={0.5}
+          color="#FFFFFF"
+          opacity={0.6}
+        />
+        
+        {/* Pulsing energy rings */}
+        {glowing && (
+          <group>
+            <mesh scale={scale * 2}>
+              <ringGeometry args={[0.8, 1.0, 16]} />
+              <meshStandardMaterial
+                color="#FFD700"
+                emissive="#FF8C00"
+                emissiveIntensity={0.8}
+                transparent
+                opacity={0.4}
+              />
+            </mesh>
+            <mesh scale={scale * 2.5}>
+              <ringGeometry args={[1.0, 1.2, 16]} />
+              <meshStandardMaterial
+                color="#FFFF00"
+                emissive="#FFD700"
+                emissiveIntensity={0.6}
+                transparent
+                opacity={0.2}
+              />
+            </mesh>
+          </group>
+        )}
       </Float>
     </group>
   );
